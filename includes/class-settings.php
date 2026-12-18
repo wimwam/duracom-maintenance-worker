@@ -219,9 +219,10 @@ class Settings
             exit;
         }
 
-        $response = wp_remote_get(
-            add_query_arg(
-                [
+        $response = wp_remote_post(
+            'https://webhooks.duracom.nl/hook/domain/updated',
+            [
+                'body' => [
                     'key'        => md5($token),
                     'domain_url' => get_site_url(),
                     'ver'        => wp_get_wp_version(),
@@ -229,9 +230,6 @@ class Settings
                     'type'       => $mode,
                     'msg'        => serialize($data),
                 ],
-                'https://webhooks.duracom.nl/hook/domain/updated'
-            ),
-            [
                 'headers' => [
                     'Accept-Language' => 'en-US',
                 ],

@@ -6,7 +6,7 @@ namespace DuracomMaintenanceWorker;
 Plugin Name: Duracom maintenance worker
 Plugin URI: https://duracom.nl/
 Description: Call maintenance hooks in duracom backoffice
-Version: 2.0.18
+Version: 2.0.19
 Update URI: https://github.com/wimwam/duracom-maintenance-worker
 Author: Wiebe-Jan Valkema
 Author URI: https://valkemedia.nl/
@@ -29,7 +29,7 @@ class duracom_maintenance_worker
         new GitHubUpdater(
             'wimwam/duracom-maintenance-worker',
             plugin_basename(__FILE__),
-            '2.0.18',
+            '2.0.19',
             'duracom-maintenance-worker'
         );
 
@@ -85,22 +85,20 @@ class duracom_maintenance_worker
             );
         }
 
-        $active_plugins = get_option('active_plugins');
+        $active_plugins = get_option('active_plugins', []);
 
-        return wp_remote_get(
-            add_query_arg(
-                [
+        return wp_remote_post(
+            'https://webhooks.duracom.nl/hook/domain/updated',
+            [
+                'body' => [
                     'key'        => md5($token),
                     'domain_url' => get_site_url(),
                     'ver'        => wp_get_wp_version(),
                     'ver1'       => PHP_VERSION,
                     'type'       => $mode,
                     'msg'        => serialize($data),
-                    'plugins' => (!empty($active_plugins) ? $active_plugins : serialize([])),
+                    'plugins'    => serialize($active_plugins),
                 ],
-                'https://webhooks.duracom.nl/hook/domain/updated'
-            ),
-            [
                 'headers' => [
                     'Accept-Language' => 'en-US',
                 ],
@@ -108,11 +106,6 @@ class duracom_maintenance_worker
                 'user-agent' => 'Duracom maintenance worker',
                 'redirection' => 5,
                 'httpversion' => '1.1',
-
-                /*
-                 * Dit zou ik eigenlijk op true zetten.
-                 * Zie toelichting hieronder.
-                 */
                 'sslverify' => true,
             ]
         );
