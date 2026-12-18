@@ -63,7 +63,7 @@ class GitHubUpdater
         $this->current_version = ltrim(trim($current_version), 'v');
         $this->slug = $slug ?: dirname($plugin_file);
         $this->repository_url = 'https://github.com/' . $this->repository;
-        $this->token = (string) get_option('duracom_token', '');
+        $this->token = (string) get_option('duracom_github_token', '');
 
         /*
          * WordPress moet weten dat dit geen WordPress.org-plugin is.

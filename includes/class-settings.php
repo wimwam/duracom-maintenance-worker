@@ -5,6 +5,7 @@ namespace DuracomMaintenanceWorker;
 class Settings
 {
     private const OPTION_NAME = 'duracom_token';
+    private const GITHUB_TOKEN_OPTION_NAME = 'duracom_github_token';
 
     public function __construct()
     {
@@ -53,6 +54,16 @@ class Settings
             ]
         );
 
+        register_setting(
+            'duracom_maintenance_worker',
+            self::GITHUB_TOKEN_OPTION_NAME,
+            [
+                'type'              => 'string',
+                'sanitize_callback' => [$this, 'sanitize_token'],
+                'default'           => '',
+            ]
+        );
+
         add_settings_section(
             'duracom_main',
             'Duracom instellingen',
@@ -67,6 +78,14 @@ class Settings
             'duracom-maintenance-worker',
             'duracom_main'
         );
+
+        add_settings_field(
+            'duracom_github_token',
+            'GitHub token',
+            [$this, 'render_github_token_field'],
+            'duracom-maintenance-worker',
+            'duracom_main'
+        );
     }
 
     /**
@@ -76,7 +95,7 @@ class Settings
     {
         echo '<p>';
         echo esc_html(
-            'Stel hier het token in waarmee deze website communiceert met de Duracom backoffice.'
+            'Stel hier de tokens in voor de Duracom backoffice en GitHub. Het Duracom token wordt gebruikt voor callbacks naar de backoffice. Het GitHub token wordt gebruikt voor toegang tot private GitHub repositories en packages.'
         );
         echo '</p>';
     }
@@ -111,6 +130,43 @@ class Settings
 
         <p class="description">
             Vul hier het Duracom token in.
+        </p>
+
+    <?php endif; ?>
+
+        <?php
+    }
+
+    /**
+     * GitHub token invoerveld.
+     */
+    public function render_github_token_field(): void
+    {
+        $token = get_option(
+            self::GITHUB_TOKEN_OPTION_NAME,
+            ''
+        );
+        ?>
+
+        <input
+            type="password"
+            name="<?php echo esc_attr(self::GITHUB_TOKEN_OPTION_NAME); ?>"
+            value="<?php echo esc_attr($token); ?>"
+            class="regular-text"
+            autocomplete="new-password"
+        />
+
+        <?php if (!empty($token)) : ?>
+
+        <p class="description">
+            Er is momenteel een GitHub token ingesteld.
+            Laat het veld ongewijzigd om het huidige token te behouden.
+        </p>
+
+    <?php else : ?>
+
+        <p class="description">
+            Vul hier het GitHub token in voor toegang tot private repositories.
         </p>
 
     <?php endif; ?>
