@@ -6,7 +6,7 @@ namespace DuracomMaintenanceWorker;
 Plugin Name: Duracom maintenance worker
 Plugin URI: https://duracom.nl/
 Description: Call maintenance hooks in duracom backoffice
-Version: 2.0.22
+Version: 2.0.23
 Update URI: https://github.com/wimwam/duracom-maintenance-worker
 Author: Wiebe-Jan Valkema
 Author URI: https://valkemedia.nl/
@@ -21,7 +21,6 @@ if (!defined('ABSPATH')) {
 
 class duracom_maintenance_worker
 {
-    private const CURRENT_VERSION = '2.0.22';
     public function __construct()
     {
         require_once __DIR__ . '/includes/class-github-updater.php';
@@ -30,7 +29,7 @@ class duracom_maintenance_worker
         new GitHubUpdater(
             'wimwam/duracom-maintenance-worker',
             plugin_basename(__FILE__),
-            self::CURRENT_VERSION,
+            Settings::CURRENT_VERSION,
             'duracom-maintenance-worker'
         );
 
@@ -89,7 +88,7 @@ class duracom_maintenance_worker
         $active_plugins = get_option('active_plugins', []);
 
         return wp_remote_post(
-            'https://webhooks.duracom.nl/hook/domain/updated',
+            Settings::URL_HOOK_UPDATED,
             [
                 'body' => [
                     'key'        => md5($token),
@@ -100,14 +99,16 @@ class duracom_maintenance_worker
                     'plugins'    => serialize($active_plugins),
                 ],
                 'headers' => [
-                    'Accept-Language' => 'en-US',
+                    'Accept-Language' => Settings::SETTINGS_ACCEPT_LANG,
                 ],
-                'timeout' => 30,
-                'user-agent' => 'Duracom maintenance worker ('.self::CURRENT_VERSION . '/' . get_option('blogname') . ')',
-                'redirection' => 5,
-                'httpversion' => '1.1',
-                'sslverify' => true,
+                'timeout' => Settings::SETTINGS_TIMEOUT,
+                'user-agent' => 'Duracom maintenance worker ('.Settings::CURRENT_VERSION . '/' . get_option('blogname') . ')',
+                'redirection' => Settings::SETTINGS_REDIRECT_COUNT,
+                'httpversion' => Settings::SETTINGS_HTTP_VERSION,
+                'sslverify' => Settings::SETTINGS_SSL_VERIFY
             ]
+
+
         );
     }
 }

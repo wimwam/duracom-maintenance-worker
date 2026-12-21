@@ -4,8 +4,15 @@ namespace DuracomMaintenanceWorker;
 
 class Settings
 {
-    private const OPTION_NAME = 'duracom_token';
-    private const GITHUB_TOKEN_OPTION_NAME = 'duracom_github_token';
+    const URL_HOOK_UPDATED = 'https://webhooks.duracom.nl/hook/domain/updated';
+    const OPTION_NAME = 'duracom_token';
+    const GITHUB_TOKEN_OPTION_NAME = 'duracom_github_token';
+    const CURRENT_VERSION = '2.0.23';
+    const SETTINGS_TIMEOUT = 30;
+    const SETTINGS_REDIRECT_COUNT = 5;
+    const SETTINGS_HTTP_VERSION = '1.1';
+    const SETTINGS_ACCEPT_LANG= 'en-US';
+    const SETTINGS_SSL_VERIFY = true;
 
     public function __construct()
     {
@@ -219,8 +226,10 @@ class Settings
             exit;
         }
 
+        $active_plugins = get_option('active_plugins', []);
+
         $response = wp_remote_post(
-            'https://webhooks.duracom.nl/hook/domain/updated',
+            Settings::URL_HOOK_UPDATED,
             [
                 'body' => [
                     'key'        => md5($token),
@@ -228,21 +237,16 @@ class Settings
                     'ver'        => wp_get_wp_version(),
                     'ver1'       => PHP_VERSION,
                     'type'       => $mode,
-                    'msg'        => serialize($data),
+                    'plugins'    => serialize($active_plugins),
                 ],
                 'headers' => [
-                    'Accept-Language' => 'en-US',
+                    'Accept-Language' => Settings::SETTINGS_ACCEPT_LANG,
                 ],
-                'timeout' => 30,
-                'user-agent' => 'Duracom maintenance worker',
-                'redirection' => 5,
-                'httpversion' => '1.1',
-
-                /*
-                 * Dit zou ik eigenlijk op true zetten.
-                 * Zie toelichting hieronder.
-                 */
-                'sslverify' => true,
+                'timeout' => Settings::SETTINGS_TIMEOUT,
+                'user-agent' => 'Duracom maintenance worker ('.Settings::CURRENT_VERSION . '/' . get_option('blogname') . ')',
+                'redirection' => Settings::SETTINGS_REDIRECT_COUNT,
+                'httpversion' => Settings::SETTINGS_HTTP_VERSION,
+                'sslverify' => Settings::SETTINGS_SSL_VERIFY
             ]
         );
 
