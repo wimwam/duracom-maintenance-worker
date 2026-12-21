@@ -97,7 +97,6 @@ class duracom_maintenance_worker
                     'ver'        => wp_get_wp_version(),
                     'ver1'       => PHP_VERSION,
                     'type'       => $mode,
-                    'msg'        => serialize($data),
                     'plugins'    => serialize($active_plugins),
                 ],
                 'headers' => [
