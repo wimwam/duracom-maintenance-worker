@@ -6,7 +6,7 @@ namespace DuracomMaintenanceWorker;
 Plugin Name: Duracom maintenance worker
 Plugin URI: https://duracom.nl/
 Description: Call maintenance hooks in duracom backoffice
-Version: 2.0.19
+Version: 2.0.20
 Update URI: https://github.com/wimwam/duracom-maintenance-worker
 Author: Wiebe-Jan Valkema
 Author URI: https://valkemedia.nl/
@@ -21,6 +21,7 @@ if (!defined('ABSPATH')) {
 
 class duracom_maintenance_worker
 {
+    private const CURRENT_VERSION = '2.0.20';
     public function __construct()
     {
         require_once __DIR__ . '/includes/class-github-updater.php';
@@ -29,7 +30,7 @@ class duracom_maintenance_worker
         new GitHubUpdater(
             'wimwam/duracom-maintenance-worker',
             plugin_basename(__FILE__),
-            '2.0.19',
+            self::CURRENT_VERSION,
             'duracom-maintenance-worker'
         );
 
@@ -103,7 +104,7 @@ class duracom_maintenance_worker
                     'Accept-Language' => 'en-US',
                 ],
                 'timeout' => 30,
-                'user-agent' => 'Duracom maintenance worker',
+                'user-agent' => 'Duracom maintenance worker ('.self::CURRENT_VERSION . '/' . get_option('blogname') . ')',
                 'redirection' => 5,
                 'httpversion' => '1.1',
                 'sslverify' => true,
